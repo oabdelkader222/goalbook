@@ -21,8 +21,8 @@ router.post('/login', (req, res) => {
   const token = jwt.sign({ admin: true }, process.env.ADMIN_JWT_SECRET, { expiresIn: '1d' });
   res.cookie('adminToken', token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'Lax',
+    secure: true,
+    sameSite: 'none',
     maxAge: 24 * 60 * 60 * 1000,
   });
   res.json({ ok: true });
