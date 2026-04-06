@@ -1,6 +1,7 @@
 {
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://goalbook.onrender.com/api/$1" },
+    { "source": "/api/:path*", "destination": "https://goalbook.onrender.com/api/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://goalbook.onrender.com/uploads/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
