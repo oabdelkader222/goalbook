@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { useTranslation } from 'react-i18next';
 import { GiSoccerBall } from 'react-icons/gi';
 import { MdRepeat, MdClose } from 'react-icons/md';
@@ -15,19 +15,19 @@ export default function MyBookings() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get('/api/bookings/mine', { withCredentials: true })
+    api.get('/api/bookings/mine', { withCredentials: true })
       .then(res => setBookings(res.data))
       .finally(() => setLoading(false));
   }, []);
 
   const cancel = async (id) => {
-    await axios.put(`/api/bookings/${id}/cancel`, {}, { withCredentials: true });
+    await api.put(`/api/bookings/${id}/cancel`, {}, { withCredentials: true });
     setBookings(prev => prev.map(b => b._id === id ? { ...b, status: 'cancelled' } : b));
   };
 
   const cancelRecurring = async (groupId) => {
     if (!confirm(t('cancelRecurringConfirm'))) return;
-    await axios.put(`/api/bookings/recurring/${groupId}/cancel`, {}, { withCredentials: true });
+    await api.put(`/api/bookings/recurring/${groupId}/cancel`, {}, { withCredentials: true });
     setBookings(prev => prev.map(b =>
       b.recurringGroupId === groupId && b.status === 'upcoming' ? { ...b, status: 'cancelled' } : b
     ));

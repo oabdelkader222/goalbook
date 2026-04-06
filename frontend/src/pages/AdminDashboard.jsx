@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 import { useTranslation } from 'react-i18next';
 import { MdCheck, MdClose, MdLogout, MdHistory } from 'react-icons/md';
 import { MdRepeat } from 'react-icons/md';
@@ -46,8 +46,8 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     Promise.all([
-      axios.get('/api/admin/bookings', { withCredentials: true }),
-      axios.get('/api/admin/activity', { withCredentials: true }),
+      api.get('/api/admin/bookings', { withCredentials: true }),
+      api.get('/api/admin/activity', { withCredentials: true }),
     ]).then(([b, a]) => {
       setBookings(b.data);
       setActivity(a.data);
@@ -56,17 +56,17 @@ export default function AdminDashboard() {
   }, []);
 
   const confirmPayment = async (id) => {
-    await axios.put(`/api/admin/bookings/${id}/confirm`, {}, { withCredentials: true });
+    await api.put(`/api/admin/bookings/${id}/confirm`, {}, { withCredentials: true });
     setBookings(prev => prev.map(b => b._id === id ? { ...b, paymentStatus: 'confirmed' } : b));
   };
 
   const cancelBooking = async (id) => {
-    await axios.put(`/api/admin/bookings/${id}/cancel`, {}, { withCredentials: true });
+    await api.put(`/api/admin/bookings/${id}/cancel`, {}, { withCredentials: true });
     setBookings(prev => prev.map(b => b._id === id ? { ...b, status: 'cancelled' } : b));
   };
 
   const logout = async () => {
-    await axios.post('/api/admin/logout', {}, { withCredentials: true });
+    await api.post('/api/admin/logout', {}, { withCredentials: true });
     navigate('/admin');
   };
 
