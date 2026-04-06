@@ -3,6 +3,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
+const path = require('path');
 
 const app = express();
 
@@ -29,7 +30,11 @@ app.get('/api/field', (req, res) => {
   });
 });
 
-app.get('/', (req, res) => res.send('GoalBook API running'));
+// Serve frontend
+app.use(express.static(path.join(__dirname, 'public')));
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => {
