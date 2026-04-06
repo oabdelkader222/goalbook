@@ -20,7 +20,7 @@ export default function Signup() {
     setLoading(true);
     try {
       await register(form);
-      navigate('/fields');
+      navigate('/book');
     } catch (err) {
       setError(err.response?.data?.message || t('error'));
     } finally {

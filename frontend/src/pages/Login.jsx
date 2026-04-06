@@ -18,7 +18,7 @@ export default function Login() {
     setLoading(true);
     try {
       const user = await login(form.email, form.password);
-      navigate(user.role === 'owner' ? '/owner/dashboard' : '/fields');
+      navigate(user.role === 'owner' ? '/admin/dashboard' : '/book');
     } catch (err) {
       setError(err.response?.data?.message || t('error'));
     } finally {
