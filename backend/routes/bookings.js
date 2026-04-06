@@ -53,6 +53,12 @@ router.post('/', protect, async (req, res) => {
   const endTime = addTime(startTime, dur);
   const totalPrice = PRICES[dur];
 
+  // Block past slots
+  const now = new Date();
+  const slotDateTime = new Date(`${date}T${startTime}:00`);
+  if (slotDateTime <= now)
+    return res.status(400).json({ message: 'Cannot book a slot in the past' });
+
   try {
     if (await hasConflict(date, startTime, endTime))
       return res.status(400).json({ message: 'This slot is already booked' });
@@ -88,6 +94,12 @@ router.post('/recurring', protect, async (req, res) => {
 
   const endTime = addTime(startTime, dur);
   const totalPrice = PRICES[dur];
+
+  const now = new Date();
+  const firstSlot = new Date(`${startDate}T${startTime}:00`);
+  if (firstSlot <= now)
+    return res.status(400).json({ message: 'Cannot book a slot in the past' });
+
   const groupId = crypto.randomBytes(8).toString('hex');
   const created = [];
   const conflicts = [];

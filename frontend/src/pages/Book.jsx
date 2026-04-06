@@ -74,6 +74,12 @@ export default function Book() {
     return bookedSlots.some(b => slot < b.endTime && end > b.startTime);
   };
 
+  const isSlotPast = (slot) => {
+    const now = new Date();
+    const slotTime = new Date(`${selectedDate}T${slot}:00`);
+    return slotTime <= now;
+  };
+
   const scrollDays = (dir) => daysRef.current?.scrollBy({ left: dir * 220, behavior: 'smooth' });
 
   const handleBook = async () => {
@@ -234,13 +240,17 @@ export default function Book() {
         <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
           {SLOTS.map(slot => {
             const taken = isSlotTaken(slot);
+            const past = isSlotPast(slot);
+            const disabled = taken || past;
             const selected = startTime === slot;
             return (
-              <button key={slot} disabled={taken}
+              <button key={slot} disabled={disabled}
                 onClick={() => setStartTime(selected ? '' : slot)}
                 className={`py-3 rounded-2xl text-sm font-semibold transition flex flex-col items-center relative
                   ${taken
                     ? 'bg-red-950/30 border border-red-900/30 text-red-800 cursor-not-allowed'
+                    : past
+                    ? 'bg-gray-900/30 border border-gray-800/30 text-gray-700 cursor-not-allowed'
                     : selected
                     ? 'bg-primary border border-primary text-white shadow-lg shadow-green-900/30'
                     : 'bg-card border border-border text-gray-300 hover:border-primary/50 hover:text-white'}`}>
@@ -250,6 +260,7 @@ export default function Book() {
                 <span>{to12h(slot, t)}</span>
                 {selected && <span className="text-xs mt-0.5 text-green-200">→ {to12h(addTime(slot, duration))}</span>}
                 {taken && <span className="text-xs mt-0.5 text-red-800">{t('taken')}</span>}
+                {!taken && past && <span className="text-xs mt-0.5 text-gray-700">past</span>}
               </button>
             );
           })}

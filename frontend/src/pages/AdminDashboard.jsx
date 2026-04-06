@@ -29,6 +29,7 @@ const actionLabel = {
   booked: '📅 Booked',
   cancelled: '❌ Cancelled',
   recurring_booked: '🔁 Recurring',
+  admin_cancelled: '🚫 Admin Cancelled',
 };
 
 export default function AdminDashboard() {

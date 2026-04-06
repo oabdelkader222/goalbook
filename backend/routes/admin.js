@@ -2,6 +2,7 @@ const router = require('express').Router();
 const jwt = require('jsonwebtoken');
 const Booking = require('../models/Booking');
 const ActivityLog = require('../models/ActivityLog');
+const User = require('../models/User');
 
 const adminAuth = (req, res, next) => {
   const token = req.cookies.adminToken;
@@ -70,6 +71,12 @@ router.put('/bookings/:id/confirm', adminAuth, async (req, res) => {
 router.put('/bookings/:id/cancel', adminAuth, async (req, res) => {
   try {
     const booking = await Booking.findByIdAndUpdate(req.params.id, { status: 'cancelled' }, { new: true });
+    await ActivityLog.create({
+      user: booking.customer,
+      action: 'admin_cancelled',
+      bookingId: booking._id,
+      details: `Admin cancelled: ${booking.date} · ${booking.startTime}–${booking.endTime} (${booking.customerName})`,
+    });
     res.json(booking);
   } catch (err) {
     res.status(500).json({ message: err.message });
