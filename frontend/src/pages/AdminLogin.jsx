@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../api';
+import axios from 'axios';
 
 export default function AdminLogin() {
   const [password, setPassword] = useState('');
@@ -10,7 +10,7 @@ export default function AdminLogin() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await api.post('/api/admin/login', { password }, { withCredentials: true });
+      await axios.post('/api/admin/login', { password }, { withCredentials: true });
       navigate('/admin/dashboard');
     } catch {
       setError('Wrong password');

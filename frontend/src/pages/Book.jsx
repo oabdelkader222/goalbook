@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import api from '../api';
+import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
@@ -63,7 +63,7 @@ export default function Book() {
 
   useEffect(() => {
     setStartTime('');
-    api.get(`/api/bookings/slots?date=${selectedDate}`)
+    axios.get(`/api/bookings/slots?date=${selectedDate}`)
       .then(res => setBookedSlots(res.data));
   }, [selectedDate]);
 
@@ -82,13 +82,13 @@ export default function Book() {
     setLoading(true);
     try {
       if (recurring) {
-        const res = await api.post('/api/bookings/recurring', {
+        const res = await axios.post('/api/bookings/recurring', {
           startDate: selectedDate, startTime, duration, weeks,
         }, { withCredentials: true });
         setRecurringResult(res.data);
         setStep('done');
       } else {
-        const res = await api.post('/api/bookings', {
+        const res = await axios.post('/api/bookings', {
           date: selectedDate, startTime, duration, paymentMethod,
         }, { withCredentials: true });
         setBooking(res.data);
@@ -141,7 +141,7 @@ export default function Book() {
         )}
         <button onClick={async () => {
             // cancel the booking and go back
-            await api.put(`/api/bookings/${booking._id}/cancel`, {}, { withCredentials: true });
+            await axios.put(`/api/bookings/${booking._id}/cancel`, {}, { withCredentials: true });
             setBooking(null);
             setStep('select');
           }}
