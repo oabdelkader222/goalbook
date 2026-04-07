@@ -16,4 +16,10 @@ const bookingSchema = new mongoose.Schema({
   recurringGroupId: { type: String, default: null }, // links recurring bookings together
 }, { timestamps: true });
 
+// Prevent two active bookings at the same date+startTime
+bookingSchema.index(
+  { date: 1, startTime: 1 },
+  { unique: true, partialFilterExpression: { status: { $ne: 'cancelled' } } }
+);
+
 module.exports = mongoose.model('Booking', bookingSchema);

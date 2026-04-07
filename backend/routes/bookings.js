@@ -77,6 +77,7 @@ router.post('/', protect, async (req, res) => {
 
     res.status(201).json(booking);
   } catch (err) {
+    if (err.code === 11000) return res.status(400).json({ message: 'This slot is already booked' });
     res.status(500).json({ message: err.message });
   }
 });

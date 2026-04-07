@@ -105,7 +105,7 @@ export default function AdminDashboard() {
             <span className={`text-xs px-2 py-1 rounded-lg border ${paymentBadge[b.paymentStatus]}`}>
               {b.paymentStatus === 'pending' ? '⏳ Pending' : '✅ Paid'}
             </span>
-            {b.paymentStatus === 'pending' && !isPast(b) && (
+            {b.paymentStatus === 'pending' && (
               <button onClick={() => confirmPayment(b._id)}
                 className="flex items-center gap-1 bg-primary text-white text-sm px-4 py-2 rounded-lg hover:bg-green-700 transition">
                 <MdCheck size={16} /> Confirm

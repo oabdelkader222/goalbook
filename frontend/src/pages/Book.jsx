@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { MdChevronLeft, MdChevronRight, MdClose, MdRepeat } from 'react-icons/md';
+import whishLogo from '../assets/whish-logo.png';
 import { to12h, addTime } from '../utils/time';
 import FootballCelebration from '../components/FootballCelebration';
 import Footer from '../components/Footer';
@@ -61,10 +62,12 @@ export default function Book() {
   const [paymentMethod, setPaymentMethod] = useState('whish');
   const [celebrate, setCelebrate] = useState(false);
 
+  const fetchSlots = () => axios.get(`/api/bookings/slots?date=${selectedDate}`)
+    .then(res => setBookedSlots(res.data));
+
   useEffect(() => {
     setStartTime('');
-    axios.get(`/api/bookings/slots?date=${selectedDate}`)
-      .then(res => setBookedSlots(res.data));
+    fetchSlots();
   }, [selectedDate]);
 
   useEffect(() => { setStartTime(''); }, [duration]);
@@ -92,12 +95,14 @@ export default function Book() {
           startDate: selectedDate, startTime, duration, weeks,
         }, { withCredentials: true });
         setRecurringResult(res.data);
+        fetchSlots();
         setStep('done');
       } else {
         const res = await axios.post('/api/bookings', {
           date: selectedDate, startTime, duration, paymentMethod,
         }, { withCredentials: true });
         setBooking(res.data);
+        fetchSlots();
         setStep('payment');
       }
     } catch (err) {
@@ -116,7 +121,9 @@ export default function Book() {
       <div className="bg-card border border-border rounded-3xl p-8">
         {paymentMethod === 'whish' ? (
           <>
-            <div className="text-5xl mb-4">💚</div>
+            <div className="flex justify-center mb-4">
+              <img src={whishLogo} alt="Whish" className="w-16 h-16 rounded-2xl object-cover" />
+            </div>
             <h2 className="text-white font-bold text-2xl mb-2">{t('payViaWhish')}</h2>
             <p className="text-gray-400 mb-6">{t('whishInstructions', { amount: booking.totalPrice, number: booking.whishNumber })}</p>
             <div className="bg-dark border border-primary/30 rounded-2xl p-6 mb-6">
@@ -312,7 +319,7 @@ export default function Book() {
                 <p className="text-gray-500 text-xs mb-2">{t('paymentMethod')}</p>
                 <div className="flex gap-2">
                   {[
-                    { val: 'whish', icon: '💚', label: 'Whish' },
+                    { val: 'whish', icon: null, label: 'Whish' },
                     { val: 'cash', icon: '💵', labelKey: 'cashLabel' },
                   ].map(opt => (
                     <button key={opt.val} onClick={() => setPaymentMethod(opt.val)}
@@ -320,7 +327,9 @@ export default function Book() {
                         ${paymentMethod === opt.val
                           ? 'bg-primary/20 border-primary text-white'
                           : 'border-border text-gray-500 hover:border-gray-500 hover:text-white'}`}>
-                      <span>{opt.icon}</span>
+                      {opt.val === 'whish'
+                        ? <img src={whishLogo} alt="Whish" className="w-5 h-5 rounded object-cover" />
+                        : <span>{opt.icon}</span>}
                       <span>{opt.val === 'whish' ? 'Whish' : t(opt.labelKey)}</span>
                     </button>
                   ))}
